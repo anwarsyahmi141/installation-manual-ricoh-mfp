@@ -81,6 +81,10 @@ function showModel(rawModel, updateHistory = true) {
   networkGuide.hidden = false;
   const modelHash = `#${encodeURIComponent(model.toLowerCase().replaceAll(' ', '-'))}`;
   if (updateHistory && location.hash !== modelHash) history.pushState({ model }, '', modelHash);
+  if (window.ScanSetupSection) {
+    if (/^IM\s+C2[05]00\b/.test(model)) window.ScanSetupSection.setModelSeries('im-c2000-2500');
+    else if (/^MP\s+C350[34]/.test(model)) window.ScanSetupSection.setModelSeries('mp-c3503-3504');
+  }
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -155,6 +159,11 @@ function showHome(updateHistory = true) {
 }
 
 window.addEventListener('popstate', () => {
+  if (location.hash === '#scan-setup') {
+    showHome(false);
+    document.querySelector('#scan-setup')?.scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
   const modelFromHash = decodeURIComponent(location.hash.slice(1)).replaceAll('-', ' ').trim();
   if (modelFromHash) showModel(modelFromHash, false);
   else showHome(false);
@@ -189,5 +198,9 @@ document.querySelectorAll('a.brand').forEach(brand => brand.addEventListener('cl
 detailDriverLink.href = officialDriverPage;
 networkGuide.hidden = true;
 
+if (window.ScanSetupSection) {
+  window.ScanSetupSection.init(document.querySelector('#scan-setup'));
+}
+
 const initialModel = decodeURIComponent(location.hash.slice(1)).replaceAll('-', ' ').trim();
-if (initialModel) showModel(initialModel, false);
+if (initialModel && location.hash !== '#scan-setup') showModel(initialModel, false);
